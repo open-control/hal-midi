@@ -1,0 +1,7 @@
+set(OC_HAL_MIDI_SOURCE_PATHS
+    src/oc/hal/midi/LibreMidiTransport.cpp
+)
+
+set(OC_HAL_MIDI_SOURCES ${OC_HAL_MIDI_SOURCE_PATHS})
+list(TRANSFORM OC_HAL_MIDI_SOURCES
+    PREPEND "${CMAKE_CURRENT_LIST_DIR}/../")
