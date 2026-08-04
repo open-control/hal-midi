@@ -94,17 +94,17 @@ public:
     oc::type::Result<void> init() override;
     void update() override;
 
-    void sendCC(uint8_t channel, uint8_t cc, uint8_t value) override;
-    void sendNoteOn(uint8_t channel, uint8_t note, uint8_t velocity) override;
-    void sendNoteOff(uint8_t channel, uint8_t note, uint8_t velocity) override;
-    void sendSysEx(const uint8_t* data, size_t length) override;
-    void sendProgramChange(uint8_t channel, uint8_t program) override;
-    void sendPitchBend(uint8_t channel, int16_t value) override;
-    void sendChannelPressure(uint8_t channel, uint8_t pressure) override;
-    void sendClock() override;
-    void sendStart() override;
-    void sendStop() override;
-    void sendContinue() override;
+    interface::MidiOutputAcceptance sendCC(uint8_t channel, uint8_t cc, uint8_t value) override;
+    interface::MidiOutputAcceptance sendNoteOn(uint8_t channel, uint8_t note, uint8_t velocity) override;
+    interface::MidiOutputAcceptance sendNoteOff(uint8_t channel, uint8_t note, uint8_t velocity) override;
+    interface::MidiOutputAcceptance sendSysEx(const uint8_t* data, size_t length) override;
+    interface::MidiOutputAcceptance sendProgramChange(uint8_t channel, uint8_t program) override;
+    interface::MidiOutputAcceptance sendPitchBend(uint8_t channel, int16_t value) override;
+    interface::MidiOutputAcceptance sendChannelPressure(uint8_t channel, uint8_t pressure) override;
+    interface::MidiOutputAcceptance sendClock() override;
+    interface::MidiOutputAcceptance sendStart() override;
+    interface::MidiOutputAcceptance sendStop() override;
+    interface::MidiOutputAcceptance sendContinue() override;
     void allNotesOff() override;
 
     void setOnCC(CCCallback cb) override;

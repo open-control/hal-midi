@@ -11,6 +11,8 @@ namespace oc::hal::midi {
 
 namespace {
 
+using oc::interface::MidiOutputAcceptance;
+
 uint64_t nowSteadyUs() {
     const auto now = std::chrono::steady_clock::now().time_since_epoch();
     return static_cast<uint64_t>(
@@ -273,8 +275,10 @@ void LibreMidiTransport::markNoteInactive(uint8_t channel, uint8_t note) {
     }
 }
 
-void LibreMidiTransport::sendCC(uint8_t channel, uint8_t cc, uint8_t value) {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendCC(uint8_t channel, uint8_t cc, uint8_t value) {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     libremidi::message msg;
     msg.bytes = {
@@ -283,10 +287,13 @@ void LibreMidiTransport::sendCC(uint8_t channel, uint8_t cc, uint8_t value) {
         static_cast<uint8_t>(value & 0x7F)
     };
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
-void LibreMidiTransport::sendNoteOn(uint8_t channel, uint8_t note, uint8_t velocity) {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendNoteOn(uint8_t channel, uint8_t note, uint8_t velocity) {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     markNoteActive(channel, note);
     libremidi::message msg;
@@ -296,10 +303,13 @@ void LibreMidiTransport::sendNoteOn(uint8_t channel, uint8_t note, uint8_t veloc
         static_cast<uint8_t>(velocity & 0x7F)
     };
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
-void LibreMidiTransport::sendNoteOff(uint8_t channel, uint8_t note, uint8_t velocity) {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendNoteOff(uint8_t channel, uint8_t note, uint8_t velocity) {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     markNoteInactive(channel, note);
     libremidi::message msg;
@@ -309,18 +319,24 @@ void LibreMidiTransport::sendNoteOff(uint8_t channel, uint8_t note, uint8_t velo
         static_cast<uint8_t>(velocity & 0x7F)
     };
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
-void LibreMidiTransport::sendSysEx(const uint8_t* data, size_t length) {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendSysEx(const uint8_t* data, size_t length) {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     libremidi::message msg;
     msg.bytes.assign(data, data + length);
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
-void LibreMidiTransport::sendProgramChange(uint8_t channel, uint8_t program) {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendProgramChange(uint8_t channel, uint8_t program) {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     libremidi::message msg;
     msg.bytes = {
@@ -328,10 +344,13 @@ void LibreMidiTransport::sendProgramChange(uint8_t channel, uint8_t program) {
         static_cast<uint8_t>(program & 0x7F)
     };
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
-void LibreMidiTransport::sendPitchBend(uint8_t channel, int16_t value) {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendPitchBend(uint8_t channel, int16_t value) {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     uint16_t bend = static_cast<uint16_t>(value + 8192);
     libremidi::message msg;
@@ -341,10 +360,13 @@ void LibreMidiTransport::sendPitchBend(uint8_t channel, int16_t value) {
         static_cast<uint8_t>((bend >> 7) & 0x7F)
     };
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
-void LibreMidiTransport::sendChannelPressure(uint8_t channel, uint8_t pressure) {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendChannelPressure(uint8_t channel, uint8_t pressure) {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     libremidi::message msg;
     msg.bytes = {
@@ -352,45 +374,57 @@ void LibreMidiTransport::sendChannelPressure(uint8_t channel, uint8_t pressure) 
         static_cast<uint8_t>(pressure & 0x7F)
     };
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
-void LibreMidiTransport::sendClock() {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendClock() {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     libremidi::message msg;
     msg.bytes = {0xF8};
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
-void LibreMidiTransport::sendStart() {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendStart() {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     libremidi::message msg;
     msg.bytes = {0xFA};
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
-void LibreMidiTransport::sendStop() {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendStop() {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     libremidi::message msg;
     msg.bytes = {0xFC};
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
-void LibreMidiTransport::sendContinue() {
-    if (!midi_out_ || !midi_out_->is_port_connected()) return;
+MidiOutputAcceptance LibreMidiTransport::sendContinue() {
+    if (!midi_out_ || !midi_out_->is_port_connected()) {
+        return MidiOutputAcceptance::REJECTED;
+    }
 
     libremidi::message msg;
     msg.bytes = {0xFB};
     midi_out_->send_message(msg);
+    return MidiOutputAcceptance::ACCEPTED;
 }
 
 void LibreMidiTransport::allNotesOff() {
     for (auto& slot : active_notes_) {
         if (slot.active) {
-            sendNoteOff(slot.channel, slot.note, 0);
-            slot.active = false;
+            (void)sendNoteOff(slot.channel, slot.note, 0);
         }
     }
 }
