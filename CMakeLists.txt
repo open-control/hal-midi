@@ -8,6 +8,14 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/OpenControlHalMidiSources.cmake")
+
+add_library(oc_hal_midi INTERFACE)
+target_sources(oc_hal_midi INTERFACE ${OC_HAL_MIDI_SOURCES})
+target_include_directories(oc_hal_midi
+    INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_features(oc_hal_midi INTERFACE cxx_std_20)
+
 set(OC_HAL_MIDI_BUILD_TESTS_DEFAULT OFF)
 if(PROJECT_IS_TOP_LEVEL)
     set(OC_HAL_MIDI_BUILD_TESTS_DEFAULT ON)
